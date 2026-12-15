@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LibreCalc — OS libre pour NumWorks N0120</title>
+  <meta name="description" content="LibreCalc : un système d'exploitation libre et expérimental pour la NumWorks N0120. Télécharge le bootloader et le firmware, suis le guide d'installation et envoie des fichiers .nwa par USB.">
+  <meta name="theme-color" content="#0d1017">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="LibreCalc, retour en haut">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="3" y="2" width="26" height="28" rx="6" fill="#ffb734"/>
+          <rect x="7" y="6" width="18" height="8" rx="2" fill="#151a24"/>
+          <path d="M9 8.5h14" stroke="#ffb734" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 2.4"/>
+          <g fill="#151a24">
+            <circle cx="9.5" cy="19" r="1.7"/><circle cx="16" cy="19" r="1.7"/><circle cx="22.5" cy="19" r="1.7"/>
+            <circle cx="9.5" cy="24" r="1.7"/><circle cx="16" cy="24" r="1.7"/><circle cx="22.5" cy="24" r="1.7"/>
+          </g>
+        </svg>
+        <span>LibreCalc</span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="#fonctionnalites">Fonctionnalités</a>
+        <a href="#telechargements">Téléchargements</a>
+        <a href="#installation">Installation</a>
+        <a href="#usb" class="nav-usb">Envoyer un .nwa</a>
+      </nav>
+      <a class="btn btn-small btn-ghost header-github" href="https://github.com/Craken15/librecalc-site" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span>Projet libre · GPL-3.0 · NumWorks N0120</p>
+          <h1>LibreCalc</h1>
+          <p class="lead">Un OS libre, expérimental et fait maison pour la NumWorks N0120. Rapide, complet, et pensé pour être personnalisé.</p>
+          <div class="hero-actions">
+            <a class="btn btn-accent" href="#telechargements">Télécharger LibreCalc</a>
+            <a class="btn btn-ghost" href="#installation">Guide d'installation</a>
+          </div>
+          <ul class="hero-points">
+            <li>Bootloader DFU et firmware fournis</li>
+            <li>Réplique fidèle d'Epsilon, Python et grapheur</li>
+            <li>Envoi de fichiers <code>.nwa</code> par USB</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="device">
+            <div class="device-bar">
+              <span class="device-brand">k.vnx</span>
+              <span class="device-battery"><i></i></span>
+            </div>
+            <div class="device-screen">
+              <div class="device-title">LibreCalc <span>0.1.0</span></div>
+              <ul class="device-list">
+                <li><span>Bootloader DFU</span><b>prêt</b></li>
+                <li><span>Réplique Epsilon</span><b>12 apps</b></li>
+                <li><span>LED RGB &amp; examen</span><b>1 Hz</b></li>
+                <li><span>USB</span><b class="connected">calculatrice connectée</b></li>
+              </ul>
+            </div>
+            <div class="device-keys">
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="fonctionnalites" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Ce que ça fait</p>
+          <h2>Un OS complet pour la N0120</h2>
+          <p class="section-intro">LibreCalc remplace le système d'origine par un noyau et des apps maison, avec l'essentiel pour calculer, coder et personnaliser la calculatrice.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">⌂</div>
+            <h3>Interface complète</h3>
+            <p>Accueil, calculs, réglages, thème clair ou sombre, luminosité, minuterie et toutes les apps intégrées.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">◈</div>
+            <h3>Réplique d'Epsilon</h3>
+            <p>Menu, barre de titre, polices Regular et les 12 apps d'Epsilon dans une version fidèle et légère.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">&gt;_</div>
+            <h3>Python embarqué</h3>
+            <p>Scripts, console et transfert de scripts par USB. Le tout directement sur la calculatrice.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">∑</div>
+            <h3>Maths &amp; sciences</h3>
+            <p>Calcul formel, grapheur, statistiques, probabilités, suites, solveur, éléments et bien plus.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">✹</div>
+            <h3>LED RGB &amp; mode examen</h3>
+            <p>Couleur, mode et vitesse de la LED configurables. Le mode examen force le clignotement rouge officiel.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">⇄</div>
+            <h3>USB &amp; fichiers .nwa</h3>
+            <p>Écran « calculatrice connectée » automatique et réception de fichiers par USB pour tes apps .nwa.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="telechargements" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Fichiers</p>
+          <h2>Téléchargements</h2>
+          <p class="section-intro">Choisis le pack complet pour une première installation, ou les fichiers séparés pour une mise à jour.</p>
+        </div>
+
+        <div class="download-grid">
+          <article class="download-card featured">
+            <div class="download-top">
+              <span class="tag">Recommandé</span>
+              <span class="file-type">.dfu</span>
+            </div>
+            <h3>Pack complet</h3>
+            <p class="file-name">librecalc.dfu</p>
+            <p class="download-desc">Bootloader, table d'appel et firmware réunis. Parfait pour une première installation en une commande.</p>
+            <div class="download-meta"><span>1,9 Mo</span><span>Bootloader + firmware</span></div>
+            <a class="btn btn-accent btn-block" href="downloads/librecalc.dfu" download>Télécharger le pack complet</a>
+          </article>
+
+          <article class="download-card">
+            <div class="download-top">
+              <span class="tag tag-soft">Bootloader</span>
+              <span class="file-type">.dfu</span>
+            </div>
+            <h3>Bootloader</h3>
+            <p class="file-name">librecalc-bootloader.dfu</p>
+            <p class="download-desc">Met à jour le bootloader et sa table d'appel sans toucher au firmware déjà installé.</p>
+            <div class="download-meta"><span>115 Ko</span><span>Flash interne</span></div>
+            <a class="btn btn-primary btn-block" href="downloads/librecalc-bootloader.dfu" download>Télécharger le bootloader</a>
+          </article>
+
+          <article class="download-card">
+            <div class="download-top">
+              <span class="tag tag-soft">Firmware</span>
+              <span class="file-type">.dfu</span>
+            </div>
+            <h3>Firmware</h3>
+            <p class="file-name">librecalc-ext.dfu</p>
+            <p class="download-desc">Noyau, interface et apps. À utiliser pour mettre à jour LibreCalc tout en gardant le bootloader.</p>
+            <div class="download-meta"><span>1,8 Mo</span><span>Flash externe</span></div>
+            <a class="btn btn-primary btn-block" href="downloads/librecalc-ext.dfu" download>Télécharger le firmware</a>
+          </article>
+        </div>
+
+        <details class="checksum-box">
+          <summary>Vérifier les fichiers (SHA-256)</summary>
+          <p>Télécharge <a href="downloads/SHA256SUMS.txt" download>SHA256SUMS.txt</a> ou compare les empreintes ci-dessous.</p>
+          <div class="checksum-list">
+            <div><code>librecalc.dfu</code><span>71d59155869b869eb944b2c9ee2cc5f8af23efdae6aa8b7981b871057fca191f</span></div>
+            <div><code>librecalc-bootloader.dfu</code><span>37b14feecadf360245f9b11c3679ff7dd3a70082c0ace92098680a510e003383</span></div>
+            <div><code>librecalc-ext.dfu</code><span>3154384efac8846491a448661a83de4da4b37f408794161a7078051f54948685</span></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="installation" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Pas à pas</p>
+          <h2>Guide d'installation</h2>
+          <p class="section-intro">L'installation se fait en mode DFU avec <code>dfu-util</code>. Prends ton temps et vérifie chaque étape.</p>
+        </div>
+
+        <div class="steps">
+          <article class="step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h3>Débloquer le bootloader d'origine</h3>
+              <p>LibreCalc remplace le bootloader NumWorks. Il faut d'abord déverrouiller celui d'origine avec un exploit compatible :</p>
+              <ul class="link-list">
+                <li><a href="https://github.com/LibreCalc-org/Wirehax" target="_blank" rel="noopener noreferrer">Wirehax</a></li>
+                <li><a href="https://slothax.andrei1010.dev" target="_blank" rel="noopener noreferrer">Slothax</a></li>
+                <li><a href="https://librehax.andrei1010.dev/" target="_blank" rel="noopener noreferrer">Librehax</a></li>
+              </ul>
+              <p class="note">Suis les instructions de l'exploit jusqu'à pouvoir flasher en mode DFU. Cette étape est nécessaire une seule fois.</p>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h3>Télécharger et installer dfu-util</h3>
+              <p>Installe <a href="https://dfu-util.sourceforge.net/" target="_blank" rel="noopener noreferrer">dfu-util</a> sur ton ordinateur : paquet <code>dfu-util</code> sous Linux, <code>brew install dfu-util</code> sous macOS, ou binaire Windows depuis le site officiel.</p>
+              <p class="note">Sous Windows, installe le pilote WinUSB pour le périphérique <code>0483:a291</code> (par exemple avec <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener noreferrer">Zadig</a>) si la calculatrice n'est pas détectée.</p>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h3>Flasher LibreCalc</h3>
+              <p>Branche la calculatrice en USB et mets-la en mode DFU. Pour une première installation, le pack complet fait tout en une commande :</p>
+              <pre><code>dfu-util -d 0483:a291 -D librecalc.dfu</code></pre>
+              <p>Pour installer les fichiers séparément, flashe d'abord le bootloader puis le firmware :</p>
+              <pre><code>dfu-util -d 0483:a291 -D librecalc-bootloader.dfu
+dfu-util -d 0483:a291 -D librecalc-ext.dfu</code></pre>
+              <p class="note">Pour une mise à jour, <code>librecalc-ext.dfu</code> suffit : le bootloader et tes fichiers enregistrés sont conservés.</p>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <h3>Redémarrer</h3>
+              <p>Appuie sur <kbd>BACK</kbd> pour quitter le mode DFU, ou débranche puis rebranche la calculatrice. LibreCalc démarre sur son accueil.</p>
+              <p class="note">Avec le bootloader LibreCalc, maintiens <kbd>6</kbd> au démarrage pour ouvrir le mode récupération DFU en cas de souci.</p>
+            </div>
+          </article>
+        </div>
+
+        <p class="warning">LibreCalc est un projet expérimental indépendant, non affilié à NumWorks SAS. Flasher un firmware comporte des risques : vérifie les fichiers et garde une solution de récupération.</p>
+      </div>
+    </section>
+
+    <section id="usb" class="section section-alt usb-section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">WebUSB</p>
+          <h2>Envoyer un fichier .nwa par USB</h2>
+          <p class="section-intro">Branche la calculatrice, connecte-la ci-dessous, puis envoie ton fichier <code>.nwa</code>. Il sera enregistré sur la calculatrice dans <code>files/&lt;nom&gt;</code>.</p>
+        </div>
+
+        <div class="usb-grid">
+          <div class="usb-info">
+            <h3>Comment envoyer</h3>
+            <ol class="usb-steps">
+              <li>Branche la calculatrice en USB sur cet ordinateur.</li>
+              <li>Sur la calculatrice, l'écran <strong>« calculatrice connectée »</strong> s'ouvre tout seul. Garde-le ouvert.</li>
+              <li>Clique sur <strong>Connecter la calculatrice</strong>, puis choisis ton appareil dans la fenêtre du navigateur.</li>
+              <li>Sélectionne un fichier <code>.nwa</code> et clique sur <strong>Envoyer vers la calculatrice</strong>.</li>
+            </ol>
+            <details class="help-box">
+              <summary>Ça ne détecte rien ?</summary>
+              <ul>
+                <li>Utilise <strong>Chrome</strong>, <strong>Edge</strong> ou un navigateur Chromium sur ordinateur : Firefox et Safari ne gèrent pas WebUSB.</li>
+                <li>Vérifie que l'écran de la calculatrice affiche « calculatrice connectée ». S'il est fermé, rebranche le câble USB.</li>
+                <li>Sous Windows, le pilote WinUSB peut être nécessaire pour <code>0483:a291</code> (Zadig). Sous Linux, ajoute une règle udev pour <code>0483:a291</code>.</li>
+                <li>Le fichier doit faire <strong>32 Ko maximum</strong>, avec un nom en lettres, chiffres, points, tirets ou <code>_</code> (sans espaces).</li>
+              </ul>
+            </details>
+          </div>
+
+          <div class="usb-card">
+            <div class="usb-status" id="usb-status" data-state="idle">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="usb-status-text">calculatrice non connectée</span>
+            </div>
+
+            <div class="usb-actions">
+              <button type="button" class="btn btn-primary" id="usb-connect">Connecter la calculatrice</button>
+              <button type="button" class="btn btn-ghost" id="usb-disconnect" hidden>Déconnecter</button>
+            </div>
+
+            <label class="file-drop" id="nwa-drop" for="nwa-file">
+              <input type="file" id="nwa-file" accept=".nwa" class="visually-hidden">
+              <svg class="file-drop-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="file-drop-title" id="nwa-file-label">Choisir un fichier .nwa</span>
+              <span class="file-drop-hint" id="nwa-file-hint">ou dépose-le ici · 32 Ko max</span>
+            </label>
+
+            <button type="button" class="btn btn-accent btn-block" id="usb-send" disabled>Envoyer vers la calculatrice</button>
+
+            <div class="progress" id="usb-progress" hidden>
+              <div class="progress-bar" id="usb-progress-bar"></div>
+            </div>
+
+            <p class="usb-message" id="usb-message" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-brand">LibreCalc</p>
+        <p class="footer-text">Projet expérimental indépendant, non affilié à NumWorks SAS. Code sous licence GPL-3.0-only.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Craken15/librecalc-site" target="_blank" rel="noopener noreferrer">Ce site sur GitHub</a>
+        <a href="https://github.com/NumCrack/LibreCalc" target="_blank" rel="noopener noreferrer">Code source de LibreCalc</a>
+        <a href="downloads/SHA256SUMS.txt" download>Empreintes SHA-256</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 Craken15 · hébergé sur GitHub Pages</span>
+    </div>
+  </footer>
+</body>
+</html>
