@@ -17,6 +17,8 @@
     2: 'Nom de fichier invalide.',
     3: 'Le stockage de la calculatrice est plein.',
     4: 'Fichier trop grand : 32 Ko maximum.',
+    5: 'Fichier .nwa invalide ou incompatible : il faut un objet ELF ARM/Thumb EADK (API level 0).',
+    6: 'La calculatrice n’a plus de place pour une nouvelle appli.',
   };
 
   const els = {
@@ -196,7 +198,7 @@
 
       if (!found) {
         throw new Error(
-          'La calculatrice n’est pas prête : démarre LibreCalc (pas le bootloader), puis rebranche-la.'
+          'La calculatrice n’est pas prête : démarre K.vnx (pas le bootloader), puis rebranche-la.'
         );
       }
 
@@ -362,7 +364,7 @@
       } else {
         setProgress(1);
         setMessage(
-          `Fichier envoyé : ${file.name} (${formatBytes(file.size)}). La calculatrice l’a enregistré dans files/${file.name}.`,
+          `Fichier envoyé : ${file.name} (${formatBytes(file.size)}). L’appli est installée sur la calculatrice : reviens sur l’accueil pour la lancer.`,
           'success'
         );
       }
