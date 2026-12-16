@@ -5,6 +5,7 @@ Site statique de présentation de K.vnx pour GitHub Pages
 
 - `index.html` : présentation, téléchargements, guide d'installation et envoi de `.nwa` par WebUSB.
 - `styles.css` / `app.js` : styles et communication WebUSB avec K.vnx.
+- `linker.js` / `linker_stubs.js` : liaison des `.nwa` EADK dans le navigateur (même disposition et mêmes relocations que le noyau K.vnx).
 - `downloads/` : bootloader, firmware, pack complet (`k.vnx*.dfu`) et empreintes SHA-256.
 
 ## Test local
@@ -35,13 +36,26 @@ Réponse :
 "LCFT" | statut (1 octet) | longueur de la charge utile (u32 LE) | charge utile
 ```
 
-Commandes : `P` (0x50) pour envoyer un fichier `nom` + `données` (32 Ko max),
-`L` (0x4C) pour lister les fichiers. Statuts : 0 OK, 1 demande invalide,
-2 nom invalide, 3 stockage plein, 4 fichier trop grand, 5 fichier `.nwa` invalide
-ou incompatible, 6 plus de place pour une appli.
+Commandes :
 
-Un fichier `.nwa` est lié par le noyau puis installé comme appli (visible dans l'accueil).
-Les autres fichiers sont enregistrés dans le stockage sous `files/<nom>`.
+- `N` (0x4E) : demande un slot flash pour un `.nwa` (nom + taille de l'image liée en
+  `longueur des données`). La réponse contient l'adresse du slot (u32 LE) dans sa charge utile.
+- `D` (0x44) : envoie un `.nwa` en flux ; `longueur des données` vaut 4, la charge utile
+  commence par le CRC32 (u32 LE) de l'image liée, suivie immédiatement de l'image brute.
+  Le noyau écrit directement en flash externe, vérifie le CRC et l'en-tête, puis répond.
+- `P` (0x50) : ancien envoi d'un fichier `nom` + `données` en un paquet (32 Ko max).
+- `L` (0x4C) : liste les fichiers.
+
+Le site lie d'abord le `.nwa` dans le navigateur (`linker.js`) pour connaître sa taille finale
+et ses relocations, puis utilise `N` puis `D`. Limite : 30 blocs de 64 Ko, soit environ
+1,87 Mio (1 966 080 octets) pour l'image liée ; 160 Ko de RAM pour l'appli. Le nom doit faire
+au plus 48 caractères (`A-Z`, `a-z`, `0-9`, `.`, `_`, `-`) et finir par `.nwa`.
+
+Statuts : 0 OK, 1 demande invalide, 2 nom invalide, 3 stockage plein, 4 fichier trop grand,
+5 fichier `.nwa` invalide ou incompatible, 6 plus de place pour une appli.
+
+Les `.nwa` sont installés comme applis (visibles dans l'accueil). Les autres fichiers envoyés
+avec `P` sont enregistrés dans le stockage sous `files/<nom>`.
 
 ## Déploiement GitHub Pages
 

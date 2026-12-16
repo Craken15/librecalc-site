@@ -6,9 +6,12 @@
     productId: 0xa291,
     magic: [0x4c, 0x43, 0x46, 0x54], // "LCFT"
     packetSize: 64,
-    maxFile: 32 * 1024,
+    maxImage: 30 * 64 * 1024, // ~1,87 Mio linked image
+    chunkSize: 32 * 1024,
     maxName: 48,
     connectTimeout: 5000,
+    transferTimeout: 30000,
+    replyTimeout: 30000,
   };
 
   const RESPONSES = {
@@ -16,7 +19,7 @@
     1: 'La calculatrice a refusé la demande.',
     2: 'Nom de fichier invalide.',
     3: 'Le stockage de la calculatrice est plein.',
-    4: 'Fichier trop grand : 32 Ko maximum.',
+    4: 'Fichier trop grand : environ 1,87 Mio maximum une fois lié.',
     5: 'Fichier .nwa invalide ou incompatible : il faut un objet ELF ARM/Thumb EADK (API level 0).',
     6: 'La calculatrice n’a plus de place pour une nouvelle appli.',
   };
@@ -48,6 +51,10 @@
     outEndpoint: null,
     inEndpoint: null,
     file: null,
+    rawData: null,
+    plan: null,
+    analyzing: false,
+    chooseToken: 0,
     busy: false,
     connecting: false,
   };
@@ -86,7 +93,8 @@
     const connected = Boolean(state.device);
     const problem = state.file ? validateFile(state.file) : 'Choisis un fichier .nwa.';
     els.input.disabled = state.busy;
-    els.send.disabled = !connected || state.busy || Boolean(problem);
+    els.send.disabled =
+      !connected || state.busy || state.analyzing || Boolean(problem) || !state.plan || !state.rawData;
     els.connect.disabled = !supported || state.connecting || state.busy;
     els.disconnect.disabled = state.busy;
   }
@@ -99,9 +107,6 @@
     if (file.size === 0) {
       return 'Le fichier est vide.';
     }
-    if (file.size > USB.maxFile) {
-      return `Fichier trop grand : ${formatBytes(file.size)} (32 Ko maximum).`;
-    }
     if (file.name.length > USB.maxName) {
       return `Nom trop long : ${USB.maxName} caractères maximum.`;
     }
@@ -111,14 +116,23 @@
     return null;
   }
 
+  function resetFileUi() {
+    state.rawData = null;
+    state.plan = null;
+    state.analyzing = false;
+    els.progress.hidden = true;
+    setProgress(0);
+  }
+
   function chooseFile(file) {
+    state.chooseToken += 1;
+    const token = state.chooseToken;
     state.file = file || null;
+    resetFileUi();
     if (!state.file) {
       els.fileLabel.textContent = 'Choisir un fichier .nwa';
-      els.fileHint.textContent = 'ou dépose-le ici · 32 Ko max';
+      els.fileHint.textContent = 'ou dépose-le ici · ~1,87 Mio max une fois lié';
       setMessage('');
-      els.progress.hidden = true;
-      setProgress(0);
       refreshControls();
       return;
     }
@@ -127,16 +141,48 @@
       els.fileLabel.textContent = state.file.name;
       els.fileHint.textContent = problem;
       setMessage(problem, 'error');
-      els.progress.hidden = true;
-      setProgress(0);
-    } else {
-      els.fileLabel.textContent = state.file.name;
-      els.fileHint.textContent = `${formatBytes(state.file.size)} · prêt à envoyer`;
-      setMessage('');
-      els.progress.hidden = true;
-      setProgress(0);
+      refreshControls();
+      return;
     }
+    const linker = globalThis.KVNXLinker;
+    if (!linker) {
+      els.fileLabel.textContent = state.file.name;
+      els.fileHint.textContent = 'Linker indisponible.';
+      setMessage('Le linker .nwa n’a pas pu être chargé. Recharge la page.', 'error');
+      refreshControls();
+      return;
+    }
+
+    state.analyzing = true;
+    els.fileLabel.textContent = state.file.name;
+    els.fileHint.textContent = 'Analyse du fichier .nwa…';
+    setMessage('Analyse et liaison du fichier .nwa…', 'info');
     refreshControls();
+
+    (async () => {
+      try {
+        const data = new Uint8Array(await state.file.arrayBuffer());
+        if (token !== state.chooseToken || !state.file) return;
+        const plan = linker.analyze(data, state.file.name);
+        if (token !== state.chooseToken || !state.file) return;
+        state.rawData = data;
+        state.plan = plan;
+        state.analyzing = false;
+        els.fileLabel.textContent = state.file.name;
+        els.fileHint.textContent = `${formatBytes(state.file.size)} → ${formatBytes(plan.size)} liés · ${plan.blocks} bloc${plan.blocks > 1 ? 's' : ''} · prêt à envoyer`;
+        setMessage('');
+      } catch (error) {
+        if (token !== state.chooseToken) return;
+        state.analyzing = false;
+        state.rawData = null;
+        state.plan = null;
+        els.fileLabel.textContent = state.file ? state.file.name : 'Choisir un fichier .nwa';
+        const text = error && error.message ? error.message : 'Fichier .nwa illisible ou incompatible.';
+        els.fileHint.textContent = text;
+        setMessage(text, 'error');
+      }
+      refreshControls();
+    })();
   }
 
   function withTimeout(promise, milliseconds, message) {
@@ -272,12 +318,12 @@
     }
   }
 
-  async function readReply() {
+  async function readReply(timeout = USB.replyTimeout) {
     let data = new Uint8Array(0);
     for (let reads = 0; reads < 64; reads += 1) {
       const result = await withTimeout(
         state.device.transferIn(state.inEndpoint, USB.packetSize),
-        USB.connectTimeout,
+        timeout,
         'La calculatrice ne répond pas. Garde l’écran USB ouvert, puis reconnecte-la.'
       );
       if (result.status !== 'ok') {
@@ -310,6 +356,31 @@
     throw new Error('Réponse USB incomplète.');
   }
 
+  async function sendChunk(chunk, label = 'transfert') {
+    const result = await withTimeout(
+      state.device.transferOut(state.outEndpoint, chunk),
+      USB.transferTimeout,
+      `La calculatrice ne répond pas pendant le ${label}. Garde l’écran USB ouvert, puis reconnecte-la.`
+    );
+    if (result.status !== 'ok' || result.bytesWritten !== chunk.length) {
+      throw new ProtocolError('Le transfert USB a échoué.');
+    }
+  }
+
+  function responseError(status) {
+    return RESPONSES[status] || `Erreur de la calculatrice (code ${status}).`;
+  }
+
+  function buildRequest(command, nameBytes, dataLength) {
+    const header = new Uint8Array(10 + nameBytes.length);
+    header.set(USB.magic, 0);
+    header[4] = command;
+    header[5] = nameBytes.length;
+    new DataView(header.buffer).setUint32(6, dataLength, true);
+    header.set(nameBytes, 10);
+    return header;
+  }
+
   async function sendSelectedFile() {
     if (!state.device) {
       setMessage('Connecte d’abord la calculatrice.', 'error');
@@ -321,52 +392,89 @@
       setMessage(problem, 'error');
       return;
     }
+    if (!state.rawData || !state.plan) {
+      setMessage('Le fichier .nwa n’est pas encore prêt. Attends la fin de l’analyse ou choisis-le à nouveau.', 'error');
+      return;
+    }
+    const linker = globalThis.KVNXLinker;
+    if (!linker) {
+      setMessage('Le linker .nwa n’a pas pu être chargé. Recharge la page.', 'error');
+      return;
+    }
     if (state.busy) return;
 
     state.busy = true;
     refreshControls();
     els.progress.hidden = false;
     setProgress(0);
-    setMessage('Envoi en cours…', 'info');
+    setMessage('Demande d’un emplacement flash…', 'info');
 
     let protocolFailure = null;
     try {
-      const data = new Uint8Array(await file.arrayBuffer());
       const nameBytes = new TextEncoder().encode(file.name);
-      const packet = new Uint8Array(10 + nameBytes.length + data.length);
-      packet.set(USB.magic, 0);
-      packet[4] = 0x50; // 'P' : put a file
-      packet[5] = nameBytes.length;
-      new DataView(packet.buffer).setUint32(6, data.length, true);
-      packet.set(nameBytes, 10);
-      packet.set(data, 10 + nameBytes.length);
+      const plan = state.plan;
 
-      for (let offset = 0; offset < packet.length; offset += USB.packetSize) {
-        const chunk = packet.subarray(offset, Math.min(offset + USB.packetSize, packet.length));
-        const result = await withTimeout(
-          state.device.transferOut(state.outEndpoint, chunk),
-          USB.connectTimeout,
-          'La calculatrice ne répond pas. Garde l’écran USB ouvert, puis reconnecte-la.'
+      // 1. Ask the calculator for a flash slot for the linked image size.
+      const request = buildRequest(0x4e, nameBytes, plan.size); // 'N'
+      for (let offset = 0; offset < request.length; offset += USB.packetSize) {
+        await sendChunk(
+          request.subarray(offset, Math.min(offset + USB.packetSize, request.length)),
+          'transfert'
         );
-        if (result.status !== 'ok' || result.bytesWritten !== chunk.length) {
-          throw new Error('Le transfert USB a échoué.');
-        }
-        const sent = offset + chunk.length;
-        if ((offset / USB.packetSize) % 4 === 0 || sent === packet.length) {
-          setProgress(sent / packet.length);
-        }
       }
-
-      const reply = await readReply();
-      const status = reply[4];
-      if (status !== 0) {
-        protocolFailure = RESPONSES[status] || `Erreur de la calculatrice (code ${status}).`;
+      const beginReply = await readReply();
+      const beginStatus = beginReply[4];
+      if (beginStatus !== 0) {
+        protocolFailure = responseError(beginStatus);
       } else {
-        setProgress(1);
-        setMessage(
-          `Fichier envoyé : ${file.name} (${formatBytes(file.size)}). L’appli est installée sur la calculatrice : reviens sur l’accueil pour la lancer.`,
-          'success'
+        const payloadLength =
+          (beginReply[5] | (beginReply[6] << 8) | (beginReply[7] << 16) | (beginReply[8] << 24)) >>> 0;
+        if (payloadLength < 4 || beginReply.length < 13) {
+          throw new ProtocolError('Réponse USB invalide pour le slot flash.');
+        }
+        const slot = new DataView(beginReply.buffer, beginReply.byteOffset, beginReply.byteLength).getUint32(
+          9,
+          true
         );
+
+        // 2. Link for the exact slot, then stream the CRC32 and the raw image.
+        setMessage('Liaison de l’appli .nwa…', 'info');
+        const image = linker.link(state.rawData, file.name, slot);
+        if (image.length !== plan.size) {
+          throw new ProtocolError('Taille d’image liée incohérente.');
+        }
+        const crc = linker.crc32(image);
+
+        const streamHeader = new Uint8Array(14);
+        streamHeader.set(USB.magic, 0);
+        streamHeader[4] = 0x44; // 'D'
+        streamHeader[5] = 0;
+        new DataView(streamHeader.buffer).setUint32(6, 4, true);
+        new DataView(streamHeader.buffer).setUint32(10, crc, true);
+        await sendChunk(streamHeader, 'transfert');
+
+        let sent = 0;
+        setMessage(`Envoi en cours… ${formatBytes(0)} / ${formatBytes(image.length)}`, 'info');
+        while (sent < image.length) {
+          const end = Math.min(sent + USB.chunkSize, image.length);
+          await sendChunk(image.subarray(sent, end), 'transfert');
+          sent = end;
+          setProgress(sent / image.length);
+          setMessage(`Envoi en cours… ${formatBytes(sent)} / ${formatBytes(image.length)}`, 'info');
+        }
+
+        setMessage('Vérification et installation par la calculatrice…', 'info');
+        const reply = await readReply();
+        const status = reply[4];
+        if (status !== 0) {
+          protocolFailure = responseError(status);
+        } else {
+          setProgress(1);
+          setMessage(
+            `Fichier envoyé : ${file.name} (${formatBytes(file.size)} → ${formatBytes(image.length)} liés). L’appli est installée sur la calculatrice : reviens sur l’accueil pour la lancer.`,
+            'success'
+          );
+        }
       }
     } catch (error) {
       setMessage(error && error.message ? error.message : 'Échec de l’envoi.', 'error');
