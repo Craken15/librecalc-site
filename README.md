@@ -45,14 +45,22 @@ Commandes :
   Le noyau écrit directement en flash externe, vérifie le CRC et l'en-tête, puis répond.
 - `P` (0x50) : ancien envoi d'un fichier `nom` + `données` en un paquet (32 Ko max).
 - `L` (0x4C) : liste les fichiers.
+- `A` (0x41) : liste les applis `.nwa` installées et la carte des blocs. La charge utile
+  contient `total_blocs` (u32), `taille_bloc` (u32), `blocs_occupés` (u64), `nombre` (u32),
+  puis pour chaque appli `adresse` (u32), `taille` (u32), `blocs` (u32), `longueur_nom` (u32)
+  et le nom d'origine (fichier `.nwa`).
+- `X` (0x58) : supprime une appli `.nwa` par son nom d'origine (nom seul, sans données) et
+  efface ses blocs.
 
 Le site lie d'abord le `.nwa` dans le navigateur (`linker.js`) pour connaître sa taille finale
-et ses relocations, puis utilise `N` puis `D`. Limite : 30 blocs de 64 Ko, soit environ
+et ses relocations, puis utilise `N` puis `D`. Il peut mettre plusieurs fichiers dans une file
+et les envoyer l'un après l'autre. Limite : 30 blocs de 64 Ko, soit environ
 1,87 Mio (1 966 080 octets) pour l'image liée ; 160 Ko de RAM pour l'appli. Le nom doit faire
 au plus 48 caractères (`A-Z`, `a-z`, `0-9`, `.`, `_`, `-`) et finir par `.nwa`.
 
 Statuts : 0 OK, 1 demande invalide, 2 nom invalide, 3 stockage plein, 4 fichier trop grand,
-5 fichier `.nwa` invalide ou incompatible, 6 plus de place pour une appli.
+5 fichier `.nwa` invalide ou incompatible, 6 plus de place pour une appli, 7 appli introuvable,
+8 appli en cours d'utilisation.
 
 Les `.nwa` sont installés comme applis (visibles dans l'accueil). Les autres fichiers envoyés
 avec `P` sont enregistrés dans le stockage sous `files/<nom>`.

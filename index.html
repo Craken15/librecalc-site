@@ -116,7 +116,7 @@
           <article class="feature-card">
             <div class="feature-icon" aria-hidden="true">⇄</div>
             <h3>USB &amp; fichiers .nwa</h3>
-            <p>Écran « calculatrice connectée » automatique. Les fichiers <code>.nwa</code> envoyés par USB deviennent de vraies applis, visibles dans l'accueil et lançables.</p>
+            <p>Écran « calculatrice connectée » automatique. Les fichiers <code>.nwa</code> envoyés par USB deviennent de vraies applis. Le site affiche les applis installées, envoie plusieurs fichiers à la suite et permet de les supprimer.</p>
           </article>
         </div>
       </div>
@@ -172,9 +172,9 @@
           <summary>Vérifier les fichiers (SHA-256)</summary>
           <p>Télécharge <a href="downloads/SHA256SUMS.txt" download>SHA256SUMS.txt</a> ou compare les empreintes ci-dessous.</p>
           <div class="checksum-list">
-            <div><code>k.vnx.dfu</code><span>d5ec6f08f4f5b3cb2b133ac6d20541ef9ea7a08d838e7e455bc1dd97b0fe1b26</span></div>
+            <div><code>k.vnx.dfu</code><span>0eaca6182f7836797c98d2d810c3bd7f910129c77e3be96851b7a4b8592b20fe</span></div>
             <div><code>k.vnx-bootloader.dfu</code><span>70d8bbf5b37033ce4fb3b888ef555f1d560dd63c2fb51510fd336de64c0b6257</span></div>
-            <div><code>k.vnx-ext.dfu</code><span>8e95d47b3e8723dae96f30b7cb5f638810a1515c074a4a6a8d936daf692ace62</span></div>
+            <div><code>k.vnx-ext.dfu</code><span>e6fcb1b6c059d901baee60054acb445a260c599b8edd4b5581f7dab7932da209</span></div>
           </div>
         </details>
       </div>
@@ -249,7 +249,7 @@ dfu-util -d 0483:a291 -D k.vnx-ext.dfu</code></pre>
         <div class="section-head">
           <p class="eyebrow">WebUSB</p>
           <h2>Envoyer un fichier .nwa par USB</h2>
-          <p class="section-intro">Branche la calculatrice, connecte-la ci-dessous, puis envoie ton fichier <code>.nwa</code>. Ton navigateur le lie pour la calculatrice, puis K.vnx l’installe : l’appli apparaît dans l’accueil et se lance comme les autres apps.</p>
+          <p class="section-intro">Branche la calculatrice, connecte-la ci-dessous, puis ajoute tes fichiers <code>.nwa</code> à la file. Ton navigateur les lie pour la calculatrice, puis K.vnx les installe l’un après l’autre. La liste des applis installées montre les blocs libres et permet de supprimer une appli pour faire de la place.</p>
         </div>
 
         <div class="usb-grid">
@@ -259,7 +259,8 @@ dfu-util -d 0483:a291 -D k.vnx-ext.dfu</code></pre>
               <li>Branche la calculatrice en USB sur cet ordinateur.</li>
               <li>Sur la calculatrice, l'écran <strong>« calculatrice connectée »</strong> s'ouvre tout seul. Garde-le ouvert.</li>
               <li>Clique sur <strong>Connecter la calculatrice</strong>, puis choisis ton appareil dans la fenêtre du navigateur.</li>
-              <li>Sélectionne un fichier <code>.nwa</code> et clique sur <strong>Envoyer vers la calculatrice</strong>. L'appli est installée : reviens sur l'accueil de la calculatrice pour la lancer.</li>
+              <li>Ajoute un ou plusieurs fichiers <code>.nwa</code> à la file, puis clique sur <strong>Tout envoyer</strong>. Les applis sont installées l'une après l'autre.</li>
+              <li>La liste <strong>Applis installées</strong> affiche les applis sur la calculatrice et les blocs libres. Le bouton <strong>Supprimer</strong> efface une appli et libère ses blocs.</li>
             </ol>
             <details class="help-box">
               <summary>Ça ne détecte rien ?</summary>
@@ -268,6 +269,7 @@ dfu-util -d 0483:a291 -D k.vnx-ext.dfu</code></pre>
                 <li>Vérifie que l'écran de la calculatrice affiche « calculatrice connectée ». S'il est fermé, rebranche le câble USB.</li>
                 <li>Sous Windows, le pilote WinUSB peut être nécessaire pour <code>0483:a291</code> (Zadig). Sous Linux, ajoute une règle udev pour <code>0483:a291</code>.</li>
                 <li>Le fichier doit être un <code>.nwa</code> EADK (objet ELF ARM/Thumb, API level 0). Il est lié dans ton navigateur pour la calculatrice : l’image liée peut faire jusqu’à <strong>environ 1,87 Mio</strong> (30 blocs de 64 Ko), avec un nom en lettres, chiffres, points, tirets ou <code>_</code> (sans espaces).</li>
+                <li>La suppression retire l’appli et libère ses blocs. Les sauvegardes Epsilon partagées entre les applis EADK ne sont pas effacées.</li>
               </ul>
             </details>
           </div>
@@ -284,13 +286,21 @@ dfu-util -d 0483:a291 -D k.vnx-ext.dfu</code></pre>
             </div>
 
             <label class="file-drop" id="nwa-drop" for="nwa-file">
-              <input type="file" id="nwa-file" accept=".nwa" class="visually-hidden">
+              <input type="file" id="nwa-file" accept=".nwa" class="visually-hidden" multiple>
               <svg class="file-drop-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
-              <span class="file-drop-title" id="nwa-file-label">Choisir un fichier .nwa</span>
-              <span class="file-drop-hint" id="nwa-file-hint">ou dépose-le ici · ~1,87 Mio max une fois lié</span>
+              <span class="file-drop-title" id="nwa-file-label">Ajouter des fichiers .nwa</span>
+              <span class="file-drop-hint" id="nwa-file-hint">ou dépose-les ici · plusieurs fichiers acceptés · ~1,87 Mio max chacun</span>
             </label>
+
+            <div class="queue" id="nwa-queue" hidden>
+              <div class="queue-head">
+                <span>Fichiers à envoyer</span>
+                <button type="button" class="link-button" id="nwa-queue-clear">Vider la file</button>
+              </div>
+              <ul class="queue-list" id="nwa-queue-list"></ul>
+            </div>
 
             <button type="button" class="btn btn-accent btn-block" id="usb-send" disabled>Envoyer vers la calculatrice</button>
 
@@ -299,6 +309,16 @@ dfu-util -d 0483:a291 -D k.vnx-ext.dfu</code></pre>
             </div>
 
             <p class="usb-message" id="usb-message" role="status" aria-live="polite"></p>
+
+            <div class="apps-panel">
+              <div class="apps-head">
+                <h3>Applis installées</h3>
+                <button type="button" class="btn btn-small btn-ghost" id="apps-refresh" disabled>Actualiser</button>
+              </div>
+              <p class="apps-summary" id="apps-summary">Connecte la calculatrice pour voir les applis installées.</p>
+              <div class="block-map" id="block-map" aria-hidden="true" hidden></div>
+              <ul class="apps-list" id="apps-list"></ul>
+            </div>
           </div>
         </div>
       </div>
